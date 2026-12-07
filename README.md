@@ -7,6 +7,12 @@ The guiding philosophy of GovOne design is:
 
 ---
 
+## Try the prototype
+
+[Open GovOne](https://gov-one-seven.vercel.app) and search for **meri gaadi ka challan check karna**. Open the traffic challan result, inspect the requirements, and review the external destination before leaving the prototype. Profile prefilling, payments, and tracking are simulated.
+
+The search combines the [service registry](src/data/servicesRegistry.ts) and [Hinglish matching logic](src/utils/searchEngine.ts). The [walkthrough](walkthrough.md) covers the available workflows.
+
 ## Key Features
 
 1. **Intent-First Search Console:** Translates colloquial descriptions (e.g. *"license renew karwana hai"*, *"meri gaadi ka challan check karna"*) into registered services using a custom phonetic transliteration dictionary.
@@ -54,7 +60,7 @@ Make sure you have Node.js installed (v18.x or higher recommended).
 ### 2. Installation
 Clone the repository, navigate to the project directory, and install dependencies:
 ```bash
-npm install
+npm ci
 ```
 
 ### 3. Start Development Server
@@ -75,7 +81,7 @@ npm run start
 
 ## Accessibility and Standards Compliance
 
-GovOne targets **WCAG AAA** guidelines where practical, with **WCAG AA** as the minimum baseline:
+The prototype includes the following accessibility features:
 - Full keyboard focus rings (`focus-visible:ring-2 focus-visible:ring-accent`) on interactive elements.
 - Accessible Contrast Toolbar (toggle Contrast Mode).
 - Dynamic Text scaling (Normal, Large, and Extra Large scaling factors).
@@ -85,4 +91,4 @@ GovOne targets **WCAG AAA** guidelines where practical, with **WCAG AA** as the 
 
 ## Disclaimer
 
-**Educational Prototype Only:** This application is built as a proof-of-concept for the *"Build for India"* initiative. It is NOT an official government portal, and does NOT connect to active government databases or process real financial transactions. No personal data (including Aadhaar or PAN) is collected or stored.
+**Educational Prototype Only:** This application is built as a proof-of-concept for the *"Build for India"* initiative. It is NOT an official government portal, and does NOT connect to active government databases or process real financial transactions. Use the fictional demo profile when trying simulated forms.
