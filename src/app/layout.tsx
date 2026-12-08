@@ -5,21 +5,22 @@ import { AccessibilityProvider } from "@/context/AccessibilityContext";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans",
   display: "swap",
 });
 
 const notoSansDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans-devanagari",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "GovOne | One gateway for every government service.",
-  description: "Access central and state government services in India with ease, without needing to know department structures.",
+  title: "GovOne — Government, made human",
+  description:
+    "An independent civic technology guide helping Indian citizens find what government service they need, prepare documents, and safely reach official portals.",
 };
 
 export default function RootLayout({
@@ -28,11 +29,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${notoSans.variable} ${notoSansDevanagari.variable} font-sans antialiased`}>
-        <AccessibilityProvider>
-          {children}
-        </AccessibilityProvider>
+    <html lang="en" className={`${notoSans.variable} ${notoSansDevanagari.variable}`}>
+      <body className="font-sans antialiased bg-cloud text-ink">
+        <AccessibilityProvider>{children}</AccessibilityProvider>
       </body>
     </html>
   );

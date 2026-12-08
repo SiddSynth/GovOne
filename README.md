@@ -1,19 +1,96 @@
-# GovOne: Unified Indian Citizen-Services Gateway
+# GovOne — Government, made human
 
-GovOne is a functional citizen-services portal prototype designed to simplify how users interact with central and state government services in India. Instead of navigating separate agency sites or directories, citizens describe their task in plain language (English, Hindi, or Hinglish) and get routed directly to verified checklists, eligibility requirements, and secure official portal links.
+> **"Government services should be organised around people's lives, not government departments."**
 
-The guiding philosophy of GovOne design is:
-**"Simple enough for everyone. Trustworthy enough for government."**
+GovOne is an independent, educational civic-technology prototype built by **SiddSynth**. It helps Indian citizens discover what government service they need, prepare their documents before starting, and transition safely to the official website.
+
+**Important Disclaimer:** GovOne is an independent educational prototype, **not** an official government portal. It has no government affiliation, authorization, or live integration with government databases, and does not process real applications or payments.
 
 ---
 
-## Key Features
+## Screenshots
 
-1. **Intent-First Search Console:** Translates colloquial descriptions (e.g. *"license renew karwana hai"*, *"meri gaadi ka challan check karna"*) into registered services using a custom phonetic transliteration dictionary.
-2. **Accessible, Calm Design:** Clean Noto Sans typography, structured rectangular layout boundaries, and visual elements optimized for readability and keyboard navigation.
-3. **Simulated DigiLocker Profile Prefill:** Automatically populates online application forms using mock profile e-KYC integration (demo credentials for Ramesh Kumar).
-4. **Mock Payment & Status Tracking:** Generates unique reference receipt IDs upon simulated QR code payments and monitors verification steps (`Submitted` → `Document Verification` → `Officer Screening` → `Approved` → `Dispatched`).
-5. **Verified Redirection Interstitial:** Safely alerts citizens before transferring them to external government portals, confirming verified `.gov.in` and `.nic.in` domains.
+| Citizen Discovery (Desktop) | Mobile-First Layout |
+| --- | --- |
+| ![GovOne Desktop Homepage](docs/screenshots/home-desktop.png) | ![GovOne Mobile Homepage](docs/screenshots/home-mobile.png) |
+
+| Safe Official Redirection Dialog | Separate Prototype Sandbox |
+| --- | --- |
+| ![Official Redirection Dialog](docs/screenshots/service-redirect-dialog.png) | ![Prototype Sandbox Tracking](docs/screenshots/prototype-tracking.png) |
+
+---
+
+## Core Experience & Separation of Modes
+
+GovOne visibly separates citizen guidance from educational simulations:
+
+1. **Find a service (Default Citizen Mode — `/`, `/services`, `/services/[id]`, `/about`):**
+   - Natural-language need discovery across **English**, **Hinglish**, and **Hindi (Devanagari)** without requiring login.
+   - Six citizen-oriented categories: *Drive and travel*, *My documents*, *Money and tax*, *Home and benefits*, *My vote*, and *Report fraud*.
+   - **Your Service Journey:** A 4-stage interactive preparation guide (*1. Understand*, *2. Prepare docs*, *3. Official process*, *4. Official portal*) with mandatory vs. conditional checklists, local progress tracking (no personal data), print-friendly preparation sheet, and verified portal metadata.
+   - **Safe Official Redirection:** Native modal `<dialog>` verifying the destination against an explicit HTTPS allowlist before opening external sites.
+
+2. **Explore the prototype (Sandbox Mode — `/prototype`, `/services/[id]/apply`, `/track`):**
+   - Explicitly bannered simulation environment demonstrating how a unified digital workflow could feel.
+   - Uses fixed, clearly fictional sample citizens (`Asha Verma (Sample Citizen)` / `Kabir Nair (Sample Citizen)`) with `DEMO-` placeholders.
+   - Generates `DEMO-` reference IDs, removes any scannable payment QR codes or real payment links, and clearly labels simulated steps (`Demo Submitted` → `Simulated Doc Check` → `Simulated Review` → `Demo Complete`).
+
+---
+
+## Search Methodology (No LLM Dependencies)
+
+Located in `src/utils/searchEngine.ts`, GovOne's intent matching is deterministic and transparent:
+- **Unicode & Punctuation Normalization:** Normalizes input using `NFC` while preserving both Latin and Devanagari (`\u0900-\u097F`) scripts.
+- **Stop-Word Filtering & Tokenization:** Strips conversational filler across English, Hinglish, and Hindi (`mujhe`, `mera`, `ka`, `kaise`, `मुझे`, `मेरी`, `कैसे`, etc.) and filters generic nouns (`card`, `certificate`, `form`) from triggering false positives on unrelated queries.
+- **Phrase, Concept & Synonym Matching:** Matches service-specific phrases, Hinglish spelling variations (`licence`/`license`, `aadhaar`/`aadhar`/`adhar`, `challan`/`chalan`), and explicit Devanagari search terms.
+- **Ambiguity Disambiguation:** When a query plausibly fits multiple services (e.g., `"card"`, `"renew"`, `"update"`), GovOne surfaces clarifying prompts alongside `"Best match"` or `"Other possible services"` labels—without fabricated AI confidence percentages.
+- **Honest Directory Boundaries:** Unsupported queries (such as `"weather in delhi"` or `"ration card"`) return empty results with a transparent notice explaining the 12-service scope.
+
+---
+
+## Privacy Guarantees
+
+- **Zero Personal Data Collection:** GovOne does not ask for, accept, or store real Aadhaar numbers, PAN numbers, phone numbers, addresses, UAN credentials, passwords, or uploaded documents.
+- **Non-Sensitive Local Storage Only:** Browser storage is restricted to UI preferences (`govone-contrast`, `govone-fontsize`, `govone-lang`, `govone-reduced-motion`), document preparation ticks (`govone-checklist-<id>`), and non-sensitive `DEMO-` walkthrough metadata (`govone-demo-runs`).
+- **Legacy Storage Cleanup:** Any legacy `govone-applications` records from earlier iterations are automatically purged, and users can wipe demo browser data anytime with the **Clear stored demo data** button.
+
+---
+
+## Verified 12-Service Directory
+
+Every service entry in `src/data/servicesRegistry.ts` was audited on **2026-12-07** with source metadata and explicit destination allowlisting in `src/utils/officialDestinations.ts`:
+
+| Category | Service | Portal / Authority | Verified Hostname |
+| --- | --- | --- | --- |
+| Drive and travel | Renew Driving Licence (DL) | Sarathi Parivahan (MoRTH) | `sarathi.parivahan.gov.in` |
+| Drive and travel | Check & Pay Traffic Challan | NextGen eChallan (MoRTH) | `echallan.parivahan.gov.in` |
+| Drive and travel | Apply for Fresh or Reissue Passport | Passport Seva (MEA) | `www.passportindia.gov.in` |
+| My documents | Retrieve Documents via DigiLocker | DigiLocker (MeitY) | `www.digilocker.gov.in` |
+| My documents | Locate Aadhaar Enrolment / Update Centre | UIDAI | `appointments.uidai.gov.in` |
+| My documents | Request PAN Card Correction or Reprint | Protean eGov (Authorized by Income Tax Dept) | `onlineservices.proteantech.in` |
+| Money and tax | File Income Tax Return (ITR) | Income Tax e-Filing Portal | `www.incometax.gov.in` |
+| Money and tax | Check EPF Balance & Claim Status | EPFO Member Passbook | `passbook.epfindia.gov.in` |
+| Home and benefits | Pradhan Mantri Awas Yojana (PMAY) Housing | PMAY Urban (MoHUA) | `pmaymis.gov.in` |
+| My vote | New Voter Registration (Form 6) | Election Commission of India | `voters.eci.gov.in` |
+| My vote | File Right to Information (RTI) Request | RTI Online (DoPT) | `rtionline.gov.in` |
+| Report fraud | Report Cyber Crime & Online Fraud | National Cyber Crime Reporting Portal (MHA) | `cybercrime.gov.in` |
+
+---
+
+## Accessibility & Language Support
+
+- **Typography:** `Noto Sans` for English and `Noto Sans Devanagari` for Hindi (`src/app/layout.tsx`).
+- **Controls:** High Contrast mode, 3-step text scaling (`A-`, `A`, `A+`), Reduced Motion toggle (respecting `prefers-reduced-motion`), and live **English / हिन्दी** switching across navigation, search, categories, checklists, redirection dialogs, and prototype views.
+- **Navigation & Semantics:** Keyboard-navigable combobox autocomplete, native `<dialog>` top-layer modals, visible `:focus-visible` outlines, skip-to-content link, and >= 44px touch targets.
+- Targets WCAG 2.2 AA guidelines across tested flows (not formally certified by an external audit).
+
+---
+
+## Known Limitations
+
+- **Directory Scope:** Covers 12 common services; state-specific municipal services, ration cards, caste/income/birth certificates, and rural PMAY-G portals are outside the current prototype directory.
+- **State-Dependent Fees & Rules:** State-level fees (e.g., RTO smart card charges, state RTI portals) vary and must be confirmed directly on the destination portal.
+- **No Live Government APIs:** Eligibility self-checks and Prototype Sandbox walkthroughs do not query live government endpoints.
 
 ---
 
@@ -21,68 +98,36 @@ The guiding philosophy of GovOne design is:
 
 - **Framework:** Next.js 15 (App Router)
 - **Library:** React 19
-- **Styles:** Tailwind CSS v4 (configured with Noto Sans & institutional color palettes)
-- **Icons:** Lucide React
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`)
+- **Icons & Visuals:** Lucide React + custom lightweight geometric SVG illustrations (`src/components/CivicIllustrations.tsx`)
 - **Language:** TypeScript
 
 ---
 
-## Seeded MVP Services (12 Services)
+## Local Development, Testing & Deployment
 
-1. **Driving Licence Renewal** (Ministry of Road Transport and Highways)
-2. **Search & Pay Traffic Challan** (State Police Departments / Parivahan)
-3. **Apply for Fresh/Reissue Passport** (Ministry of External Affairs)
-4. **Apply for Fresh/Reissue of PAN Card** (Income Tax Department / NSDL)
-5. **Income Tax Return (ITR) Filing** (Income Tax Department)
-6. **EPFO Member Services Portfolio** (Employees' Provident Fund Organisation)
-7. **New Voter Registration (Form 6)** (Election Commission of India)
-8. **Pradhan Mantri Awas Yojana (PMAY) Housing Application** (Ministry of Housing and Urban Affairs)
-9. **National Pension System (NPS) Enrollment** (PFRDA)
-10. **Register a Cyber Crime Complaint** (Ministry of Home Affairs)
-11. **Pradhan Mantri Jan Dhan Yojana (PMJDY) Account opening** (Department of Financial Services)
-12. **Book an Aadhaar Enrollment Appointment** (UIDAI)
+### Prerequisites
+- Node.js 18+ (verified on Node.js v24.18.0)
 
----
-
-## Getting Started
-
-Follow these steps to run the GovOne prototype locally:
-
-### 1. Prerequisites
-Make sure you have Node.js installed (v18.x or higher recommended).
-
-### 2. Installation
-Clone the repository, navigate to the project directory, and install dependencies:
+### Run Locally
 ```bash
 npm install
-```
-
-### 3. Start Development Server
-Start the local Next.js server:
-```bash
 npm run dev
 ```
-Open **`http://localhost:3000`** in your browser to view the application.
+Open `http://localhost:3000`.
 
-### 4. Build Production Bundle
-To compile and optimize the build:
+### Run Automated Verification Tests
+```bash
+npm test
+```
+Runs `tests/verify-govone.ts` covering English, Hinglish, Devanagari Hindi search, ambiguity handling, unsupported queries, URL allowlist security, and prototype `DEMO-` privacy safeguards.
+
+### Production Build
 ```bash
 npm run build
 npm run start
 ```
 
----
-
-## Accessibility and Standards Compliance
-
-GovOne targets **WCAG AAA** guidelines where practical, with **WCAG AA** as the minimum baseline:
-- Full keyboard focus rings (`focus-visible:ring-2 focus-visible:ring-accent`) on interactive elements.
-- Accessible Contrast Toolbar (toggle Contrast Mode).
-- Dynamic Text scaling (Normal, Large, and Extra Large scaling factors).
-- Proper semantic HTML structure.
-
----
-
-## Disclaimer
-
-**Educational Prototype Only:** This application is built as a proof-of-concept for the *"Build for India"* initiative. It is NOT an official government portal, and does NOT connect to active government databases or process real financial transactions. No personal data (including Aadhaar or PAN) is collected or stored.
+### Deploy to Vercel
+1. Push changes to your GitHub repository (`SiddSynth/GovOne`).
+2. Connect the repository in Vercel (Next.js App Router is detected automatically with `npm run build` and no required environment variables).

@@ -6,11 +6,10 @@ export async function GET(request: NextRequest) {
   const q = searchParams.get("q") || "";
   const state = searchParams.get("state") || "";
 
-  const results = processSearch(q, state);
+  const response = processSearch(q, state);
 
   return NextResponse.json({
-    query: q,
-    results,
+    ...response,
     timestamp: new Date().toISOString(),
   });
 }

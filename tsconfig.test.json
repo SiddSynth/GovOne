@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
+    "types": ["node"],
+    "target": "ES2020"
+  },
+  "include": [
+    "tests/verify-govone.ts",
+    "src/utils/searchEngine.ts",
+    "src/utils/officialDestinations.ts",
+    "src/utils/prototypeDemo.ts",
+    "src/data/servicesRegistry.ts"
+  ]
+}

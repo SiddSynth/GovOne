@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "npx tsc -p tsconfig.test.json && node .test-dist/tests/verify-govone.js"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.3",
